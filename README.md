@@ -8,32 +8,36 @@ A set of Antora extensions.
 
 ### Lunr Search Index
 
-Automatically generates a Lunr.js compatible search index during the Antora build process.
+The extension writes `search-index.json` in the Antora output directory after publication.
+The browser uses these documents to build a Lunr index on the first search.
 
 #### Usage
 
-Add the Lunr extension to your `site.yml`:
+The full `@feelpp/antora-extensions` package already registers Lunr. Configure it once in `site.yml`.
+To generate only the search index, use `@feelpp/antora-extensions/src/lunr` as the module name instead.
 
 ```yaml
 antora:
   extensions:
-  - require: '@feelpp/antora-extensions/src/lunr.js'
-    lunr:
-      indexFile: search-index.json  # Output filename (optional)
-      maxContentLength: 1000        # Max content per document (optional)
-      minContentLength: 50          # Min content to include document (optional)
-      debug: false                  # Enable debug logging (optional)
+    - require: '@feelpp/antora-extensions'
+      lunr:
+        indexFile: search-index.json
+        maxContentLength: 1000
+        minContentLength: 50
+        debug: false
 ```
 
-The index is written to the configured Antora output directory after the site is built. Result URLs preserve the pathname in `site.url`, so a site deployed at `https://example.org/project/` receives results below `/project/`.
+These are the defaults. The generator parses each page once, removes navigation and toolbars,
+and skips `404.html`, refresh redirects and pages marked `noindex`.
+Result URLs preserve the pathname in `site.url`. For example, a site at
+`https://example.org/project/` receives results under `/project/`.
 
-#### Features
+#### Large manuals
 
-- **Zero configuration**: Works out of the box with sensible defaults
-- **Smart content extraction**: Focuses on main content, excludes navigation and footers
-- **Configurable**: Customize content length limits and output location
-- **Performance optimized**: Efficient processing during site generation
-- **Error handling**: Graceful handling of malformed HTML or missing content
+Set `maxContentLength` to include words that occur deep in a page. For example, `50000`
+keeps up to 50,000 characters per document. Set `minContentLength` to `1` to include
+short pages. Check the compressed JSON size and first search time on a representative
+device when increasing these limits.
 
 ## Releases
 

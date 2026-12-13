@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@feelpp/antora-extensions/latest?label=npm)](https://www.npmjs.com/package/@feelpp/antora-extensions)
 
-Feel++ extensions for Antora provide Lunr search, toolbox navigation, listings and Jupyter notebook export.
+Feel++ extensions for Antora provide Pagefind and Lunr search, toolbox navigation, listings and Jupyter notebook export.
 
 ## Installation
 
@@ -12,13 +12,55 @@ Install the [latest stable release on npm](https://www.npmjs.com/package/@feelpp
 npm install @feelpp/antora-extensions@latest
 ```
 
-For a reproducible build, pin [`@feelpp/antora-extensions@1.0.1`](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.0.1) and commit the lockfile.
+For a reproducible build, pin [`@feelpp/antora-extensions@1.1.0`](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.1.0) and commit the lockfile.
 
 ```bash
-npm install --save-exact @feelpp/antora-extensions@1.0.1
+npm install --save-exact @feelpp/antora-extensions@1.1.0
 ```
 
 ## Extensions
+
+### Pagefind full-text search
+
+With [Feel++ Antora UI](https://github.com/feelpp/antora-ui) 0.57.0 or later, set
+`pagefind: true` to select Pagefind in place of the default Lunr generator.
+Pagefind indexes converted articles during the build and publishes the search files
+under `pagefind/`. The browser requests the fragments it needs for a query.
+Publish the entire output directory, including the worker and WebAssembly files.
+
+```yaml
+antora:
+  extensions:
+    - require: '@feelpp/antora-extensions'
+      pagefind: true
+```
+
+For an aggregated site, the following optional settings keep retired manuals searchable
+and put current editions first. Antora identifies the latest stable version of each
+component. Use `archive_components` when a retired manual still has its own `latest`.
+Leave out `force_language` for separate language indexes. Set it to one language
+when a single search must include articles in several languages.
+
+```yaml
+antora:
+  extensions:
+    - require: '@feelpp/antora-extensions'
+      pagefind:
+        archive_components: [toolboxes-old, cases-old]
+        force_language: en
+      jupyter: false
+```
+
+Use `jupyter: false` only if another collector already produces the notebooks or the
+site does not need course notebook generation. The default keeps it enabled.
+A site that only needs search can register `@feelpp/antora-extensions/src/pagefind`
+on its own. Register one search provider per build.
+
+Pagefind uses the published Antora URLs. Results carry component, version and release
+filters, with links to other editions of the same module and page. The generator skips
+redirects, error pages, unpublished pages and pages marked `:page-noindex:` or
+`<meta name="robots" content="noindex">`. Keep npm's optional platform packages
+installed on the build host so that Pagefind can run its native indexer.
 
 ### Lunr Search Index
 

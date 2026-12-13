@@ -10,7 +10,7 @@ const template = require('./template')
 /**
  * @module listing-extension
  */
-function register ({ config: { listing, jupyter: _jupyter, lunr: _lunr, ...unknownOptions } }) {
+function register ({ config: { listing, jupyter: _jupyter, lunr: _lunr, pagefind: _pagefind, ...unknownOptions } }) {
   const packageName = "@feelpp/antora-listing-extension"
   const logger = this.getLogger(packageName)
 

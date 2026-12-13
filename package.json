@@ -1,7 +1,7 @@
 {
   "name": "@feelpp/antora-extensions",
   "private": false,
-  "version": "1.0.0-rc.7",
+  "version": "1.0.1",
   "description": "Antora Extensions by Feel++.",
   "main": "src/index.js",
   "repository": {
@@ -9,7 +9,6 @@
     "url": "git+https://github.com/feelpp/feelpp-antora-extensions.git"
   },
   "keywords": [],
-    "version": "1.0.0",
   "license": "MIT",
   "scripts": {
     "test": "mocha tests/*-test.js"

@@ -20,3 +20,7 @@ jobs:
     - name: Install dependencies
       run: |
         npm ci
+    - name: Test extensions with a bounded Node heap
+      run: npm test
+      env:
+        NODE_OPTIONS: --max-old-space-size=256

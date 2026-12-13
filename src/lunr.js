@@ -57,13 +57,9 @@ function generateSearchIndex(outputDir, config = {}, logger) {
     try {
       if (path.basename(filePath) === '404.html') return
       const html = fs.readFileSync(filePath, 'utf8')
-      const title = getTitle(html)
-      const content = extractTextContent(html)
-      
-      // Skip empty content
-      if (!content || content.length < minContentLength) {
-        return
-      }
+      const page = extractPage(html)
+      if (!page || !page.content || page.content.length < minContentLength) return
+      const { title, content } = page
       
       // Generate relative URL
       const relativePath = path.relative(outputDir, filePath)
@@ -71,7 +67,7 @@ function generateSearchIndex(outputDir, config = {}, logger) {
       
       documents.push({
         id: ++id,
-        title: title,
+        title,
         content: content.substring(0, maxContentLength),
         url: url
       })
@@ -99,35 +95,24 @@ function getSitePath(siteUrl) {
   return pathname.endsWith('/') ? pathname : `${pathname}/`
 }
 
-function extractTextContent(html) {
-  try {
-    const JSDOM = loadJSDOM()
-    const dom = new JSDOM(html)
-    const document = dom.window.document
-    
-    // Remove script and style elements
-    const scripts = document.querySelectorAll('script, style, nav, .navbar, .footer')
-    scripts.forEach(el => el.remove())
-    
-    // Get main content area
-    const main = document.querySelector('main, .main, .content, article')
-    const content = main || document.body
-    
-    return content.textContent.trim().replace(/\s+/g, ' ')
-  } catch (error) {
-    return ''
+function extractPage(html) {
+  // A fragment reuses jsdom's document. Creating a window per page retains
+  // its DOM until the synchronous sitePublished handler yields to Node.
+  const page = loadJSDOM().fragment(html)
+  for (const meta of page.querySelectorAll('meta[name="robots" i], meta[http-equiv="refresh" i]')) {
+    const value = meta.getAttribute('content') || ''
+    if (meta.hasAttribute('name') && /\bnoindex\b/i.test(value)) return
+    if (meta.hasAttribute('http-equiv') && /;\s*url\s*=/i.test(value)) return
   }
-}
 
-function getTitle(html) {
-  try {
-    const JSDOM = loadJSDOM()
-    const dom = new JSDOM(html)
-    const titleEl = dom.window.document.querySelector('title, h1, .page-title')
-    return titleEl ? titleEl.textContent.trim() : 'Untitled'
-  } catch (error) {
-    return 'Untitled'
-  }
+  const titleEl = page.querySelector('title, h1, .page-title')
+  const title = titleEl?.textContent.trim() || 'Untitled'
+  // Fragments have no head/body boundary. Keep the title out of fallback text.
+  page.querySelectorAll('title, script, style, nav, .navbar, .footer, .toolbar, .toc, .pagination')
+    .forEach(el => el.remove())
+  const main = page.querySelector('main, .main, .content, article') || page
+  const content = main.textContent.trim().replace(/\s+/g, ' ')
+  return { title, content }
 }
 
 function walkDirectory(dir, fileList = []) {

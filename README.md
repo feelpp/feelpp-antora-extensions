@@ -1,8 +1,22 @@
 # Antora Extensions by Feel++
 
-![NPM Version](https://img.shields.io/npm/v/%40feelpp%2Fantora-extensions)
+[![npm version](https://img.shields.io/npm/v/@feelpp/antora-extensions/latest?label=npm)](https://www.npmjs.com/package/@feelpp/antora-extensions)
 
-A set of Antora extensions.
+Feel++ extensions for Antora provide Lunr search, toolbox navigation, listings and Jupyter notebook export.
+
+## Installation
+
+Install the [latest stable release on npm](https://www.npmjs.com/package/@feelpp/antora-extensions) in the directory containing your Antora playbook.
+
+```bash
+npm install @feelpp/antora-extensions@latest
+```
+
+For a reproducible build, pin [`@feelpp/antora-extensions@1.0.1`](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.0.1) and commit the lockfile.
+
+```bash
+npm install --save-exact @feelpp/antora-extensions@1.0.1
+```
 
 ## Extensions
 
@@ -41,9 +55,12 @@ device when increasing these limits.
 
 ## Releases
 
-Releases are published from GitHub Actions using npm trusted publishing (OIDC); no npm access token is stored in the repository.
+The [release workflow](.github/workflows/release.yml) runs when a `v<version>` tag is pushed.
+It tests the package, publishes to npm with provenance and creates a matching GitHub release.
+Stable versions use the npm `latest` tag. Prereleases use `next` and appear as prereleases on GitHub.
 
-Before the first release, configure a trusted publisher for `@feelpp/antora-extensions` on npm with:
+GitHub Actions uses npm 11.5.1 and trusted publishing (OIDC) without a stored npm token.
+The trusted publisher for `@feelpp/antora-extensions` uses these settings.
 
 - Organization or user: `feelpp`
 - Repository: `feelpp-antora-extensions`
@@ -51,23 +68,11 @@ Before the first release, configure a trusted publisher for `@feelpp/antora-exte
 - Environment name: `npm`
 - Allowed action: `npm publish`
 
-The GitHub Actions workflow requires the `npm` environment and installs npm 11.5.1 because it supports OIDC trusted publishing. It publishes prereleases under the npm `next` dist-tag and stable versions under `latest`; it creates a matching GitHub prerelease when the version is a prerelease.
-
-To publish a prerelease:
-
-```bash
-npm version prerelease --preid=rc
-git push origin main --follow-tags
-```
-
-To publish a stable release, set the final version, create a `v<version>` tag, and push it.
-
-```bash
-npm version 1.0.0
-git push origin main --follow-tags
-```
-
-Confirm the publication with:
+To prepare a patch release, run `npm version patch --no-git-tag-version`.
+For a release candidate, use `npm version prerelease --preid=rc --no-git-tag-version`.
+Review the changes to `package.json` and `package-lock.json` together. Once the changes
+are merged and CI passes, tag the tested commit on `main` with `v` followed by the exact
+version from `package.json`. After the workflow finishes, check the published versions.
 
 ```bash
 npm view @feelpp/antora-extensions dist-tags

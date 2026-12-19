@@ -12,11 +12,10 @@ Install the [latest stable release on npm](https://www.npmjs.com/package/@feelpp
 npm install @feelpp/antora-extensions@latest
 ```
 
-For a reproducible build, pin a version that includes the extensions you use and commit the lockfile.
-The published 1.1.0 release predates the cited works index. For a local preview, run `npm pack` in this checkout and install the resulting archive in your site.
+For a reproducible build, pin [version 1.2.0](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.2.0) and commit the lockfile.
 
 ```bash
-npm install --no-save /path/to/feelpp-antora-extensions-1.1.0.tgz
+npm install --save-exact @feelpp/antora-extensions@1.2.0
 ```
 
 ## Extensions
@@ -31,6 +30,10 @@ Add the standalone extension alongside the site's existing Antora extensions.
 Register the citation macros separately under `asciidoc.extensions` using
 [`@feelpp/asciidoctor-extensions`](https://www.npmjs.com/package/@feelpp/asciidoctor-extensions/v/1.2.0) 1.2.0 or later.
 These macros require Node.js 22.12 or later and the component's reviewed CSL JSON partial.
+
+```bash
+npm install --save-exact @feelpp/asciidoctor-extensions@1.2.0
+```
 
 ```yaml
 antora:

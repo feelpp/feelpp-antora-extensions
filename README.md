@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@feelpp/antora-extensions/latest?label=npm)](https://www.npmjs.com/package/@feelpp/antora-extensions)
 
-Feel++ extensions for Antora provide Pagefind and Lunr search, toolbox navigation, listings and Jupyter notebook export.
+Feel++ extensions for Antora provide a cited works index, Pagefind and Lunr search, toolbox navigation, listings and Jupyter notebook export.
 
 ## Installation
 
@@ -12,13 +12,58 @@ Install the [latest stable release on npm](https://www.npmjs.com/package/@feelpp
 npm install @feelpp/antora-extensions@latest
 ```
 
-For a reproducible build, pin [`@feelpp/antora-extensions@1.1.0`](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.1.0) and commit the lockfile.
+For a reproducible build, pin a version that includes the extensions you use and commit the lockfile.
+The published 1.1.0 release predates the cited works index. For a local preview, run `npm pack` in this checkout and install the resulting archive in your site.
 
 ```bash
-npm install --save-exact @feelpp/antora-extensions@1.1.0
+npm install --no-save /path/to/feelpp-antora-extensions-1.1.0.tgz
 ```
 
 ## Extensions
+
+### Cited works across the site
+
+The optional cited-by index answers two questions for each work. Which pages cite it, and where does each citation occur?
+It runs after AsciiDoc conversion and before Antora applies the UI.
+The page title links to the bibliography entry. Each occurrence links to the corresponding passage.
+
+Add the standalone extension alongside the site's existing Antora extensions.
+Register the citation macros separately under `asciidoc.extensions` using
+[`@feelpp/asciidoctor-extensions`](https://www.npmjs.com/package/@feelpp/asciidoctor-extensions/v/1.2.0) 1.2.0 or later.
+These macros require Node.js 22.12 or later and the component's reviewed CSL JSON partial.
+
+```yaml
+antora:
+  extensions:
+    - '@feelpp/antora-extensions/src/cited-by'
+asciidoc:
+  extensions:
+    - '@feelpp/asciidoctor-extensions/src/citations'
+```
+
+Create one published page, for example `modules/ROOT/pages/cited-by.adoc`.
+Place it in a component included once in the site so archived editions do not introduce multiple index pages.
+Add `* xref:cited-by.adoc[Cited works]` to its module's navigation.
+
+```asciidoc
+= Cited works
+:page-cited-by:
+
+Select a page to see its reference or an occurrence to read the passage.
+```
+
+Antora appends the index to that page and keeps its introduction and normal layout.
+The standalone extension registers before Pagefind captures the converted articles.
+It reads only rendered citation links paired with return links in the page bibliography.
+It skips unpublished pages, error pages, pages marked `:page-noindex:` or `:page-robots: noindex`, and literal examples.
+No browser script, network request, or additional copy of the bibliography is required.
+
+Matching DOI links identify the same work across components and versions, even with different editorial keys.
+For other works the index uses the published HTTPS source URL when available.
+Otherwise the key is local to the component and version.
+If notices differ for a shared identifier, the first page in published URL order supplies the displayed notice.
+Repeated calls count as one citing page with a link for every occurrence.
+Without the standalone extension, page-level citations and return links continue to work independently.
 
 ### Pagefind full-text search
 

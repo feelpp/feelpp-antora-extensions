@@ -1,5 +1,16 @@
 'use strict'
 
+// Catalog traversal order can vary between builds. Only sort generated links.
+const byTitle = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+
+function comparePages (a, b) {
+  const order = byTitle.compare(a.title, b.title)
+  if (order) return order
+  const left = a.pub.url
+  const right = b.pub.url
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
 function getToolboxPageModules(contentCatalog, version, tag) {
   const pages = contentCatalog.getPages(({asciidoc, out, src}) => {
     if (!out || !asciidoc) return
@@ -7,13 +18,13 @@ function getToolboxPageModules(contentCatalog, version, tag) {
     const pageTags = asciidoc.attributes['page-tags']
     return pageTags && pageTags.split(',').map((v) => v.trim()).includes(tag)
   })
-  return pages.reduce((acc, page) => {
+  return pages.sort(comparePages).reduce((acc, page) => {
     const module = page.src.module;
     const pages = module in acc ? acc[module] : []
     pages.push(page)
     acc[module] = pages
     return acc
-  }, {})
+  }, Object.create(null))
 }
 
 function register() {

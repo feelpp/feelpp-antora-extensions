@@ -12,10 +12,10 @@ Install the [latest stable release on npm](https://www.npmjs.com/package/@feelpp
 npm install @feelpp/antora-extensions@latest
 ```
 
-For a reproducible build, pin [version 1.2.0](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.2.0) and commit the lockfile.
+For a reproducible build, pin [version 1.3.0](https://www.npmjs.com/package/@feelpp/antora-extensions/v/1.3.0) and commit the lockfile.
 
 ```bash
-npm install --save-exact @feelpp/antora-extensions@1.2.0
+npm install --save-exact @feelpp/antora-extensions@1.3.0
 ```
 
 ## Extensions
@@ -67,6 +67,15 @@ Otherwise the key is local to the component and version.
 If notices differ for a shared identifier, the first page in published URL order supplies the displayed notice.
 Repeated calls count as one citing page with a link for every occurrence.
 Without the standalone extension, page-level citations and return links continue to work independently.
+
+### Toolbox navigation
+
+The extension appends tag lists to each matching Toolbox module. Within
+Manuals, Benchmarks and Cases, titles follow English alphabetical order
+with numbers in sequence (Case 2 before Case 10). The published URL breaks
+ties, so the order of the content sources cannot change pagination.
+Each edition has its own lists. Entries written in the navigation file
+keep their positions.
 
 ### Pagefind full-text search
 

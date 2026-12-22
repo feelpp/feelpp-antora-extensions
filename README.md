@@ -44,8 +44,11 @@ asciidoc:
     - '@feelpp/asciidoctor-extensions/src/citations'
 ```
 
-Create one published page, for example `modules/ROOT/pages/cited-by.adoc`.
-Place it in a component included once in the site so archived editions do not introduce multiple index pages.
+Create a published page, for example `modules/ROOT/pages/cited-by.adoc`.
+A single index summarizes citations across the site. When several versions
+provide an index, each index summarizes the pages in its own version,
+including pages from other components of that version.
+Only one index page may exist for each version.
 Add `* xref:cited-by.adoc[Cited works]` to its module's navigation.
 
 ```asciidoc
@@ -61,7 +64,7 @@ It reads only rendered citation links paired with return links in the page bibli
 It skips unpublished pages, error pages, pages marked `:page-noindex:` or `:page-robots: noindex`, and literal examples.
 No browser script, network request, or additional copy of the bibliography is required.
 
-Matching DOI links identify the same work across components and versions, even with different editorial keys.
+Matching DOI links identify the same work across components and versions included in an index, even with different editorial keys.
 For other works the index uses the published HTTPS source URL when available.
 Otherwise the key is local to the component and version.
 If notices differ for a shared identifier, the first page in published URL order supplies the displayed notice.

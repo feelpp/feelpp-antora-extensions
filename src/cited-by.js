@@ -94,11 +94,7 @@ function renderWork (work, index) {
     '</strong></p><ul>' + rows.join('') + '</ul></li>'
 }
 
-function buildIndex ({ contentCatalog }) {
-  const pages = contentCatalog.getPages(published)
-  const targets = pages.filter(page => 'page-cited-by' in (page.asciidoc?.attributes || {}))
-  if (targets.length !== 1) throw new Error('Expected one published :page-cited-by: page, found ' + targets.length)
-  const index = targets[0]
+function renderIndex (index, pages) {
   const works = new Map()
   // Keep the representative notice and the order of citing pages deterministic.
   pages.sort((a, b) => a.pub.url.localeCompare(b.pub.url, 'en'))
@@ -108,6 +104,30 @@ function buildIndex ({ contentCatalog }) {
     ? '<ol>' + entries.map(work => renderWork(work, index)).join('\n') + '</ol>'
     : '<p>No cited works.</p>'
   index.contents = Buffer.concat([index.contents, Buffer.from('\n<div class="olist cited-by-index">' + body + '</div>')])
+}
+
+function buildIndex ({ contentCatalog }) {
+  const pages = contentCatalog.getPages(published)
+  const targets = pages.filter(page => 'page-cited-by' in (page.asciidoc?.attributes || {}))
+  if (!targets.length) throw new Error('Expected a published :page-cited-by: page, found 0')
+  if (targets.length === 1) {
+    renderIndex(targets[0], pages)
+    return
+  }
+
+  // A documentation edition can extend across several components.
+  // Multiple editions each retain their own transversal bibliography.
+  const byVersion = new Map()
+  for (const index of targets) {
+    const { version } = index.src
+    if (byVersion.has(version)) {
+      throw new Error('Expected one published :page-cited-by: page for edition ' + version + ', found 2')
+    }
+    byVersion.set(version, index)
+  }
+  for (const [version, index] of byVersion) {
+    renderIndex(index, pages.filter(page => page.src.version === version))
+  }
 }
 
 function register () {

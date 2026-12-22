@@ -100,8 +100,26 @@ describe('Cited works index', () => {
     assert.ok(!doc.lastChild.outerHTML.includes('pass@'))
   })
 
-  it('requires exactly one published index page when enabled', () => {
+  it('requires an index and rejects two indexes in the same edition', () => {
     assert.throws(() => convert([page('/a/1/x.html', '')]), /page-cited-by.*found 0/)
-    assert.throws(() => convert([index(), index('/guide/old/works.html')]), /page-cited-by.*found 2/)
+    assert.throws(() => convert([index(), index('/other/current/works.html')]), /page-cited-by.*found 2/)
+  })
+
+  it('keeps transversal indexes and references within each published edition', () => {
+    const current = index('/guide/latest/works.html')
+    const archived = index('/guide/0.112/works.html')
+    const source = '<a href="https://doi.org/10.1234/ab">doi</a>'
+    const currentPage = page('/guide/latest/current.html', article('paper', source))
+    const archivedPage = page('/guide/0.112/frozen.html', article('paper', source))
+    const otherArchivedPage = page('/other/0.112/other.html', article('same', source))
+    const doc = convert([current, archived, currentPage, archivedPage, otherArchivedPage])
+    const old = JSDOM.fragment(archived.contents.toString())
+    assert.equal(doc.querySelector('strong').textContent, 'Cited by 1 page')
+    assert.equal(old.querySelector('strong').textContent, 'Cited by 2 pages')
+    assert.ok(doc.querySelector('a[href="./current.html#cite-paper-1"]'))
+    assert.ok(old.querySelector('a[href="./frozen.html#cite-paper-1"]'))
+    assert.ok(old.querySelector('a[href="./../../other/0.112/other.html#cite-same-1"]'))
+    assert.ok(!doc.textContent.includes('0.112'))
+    assert.ok(!old.textContent.includes('latest'))
   })
 })
